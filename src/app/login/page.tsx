@@ -3,7 +3,7 @@ import { getParticipants } from "@/data-access/challonge/participants";
 import { env } from "@/public-env";
 import { Button } from "@mantine/core";
 
-export const dynamic = 'dynamic';
+export const dynamic = 'force-dynamic';
 
 export default async function LoginPage() {
   const participants = await getParticipants(
