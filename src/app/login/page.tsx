@@ -1,0 +1,36 @@
+import { signIn } from "@/auth";
+import { getParticipants } from "@/data-access/challonge/participants";
+import { env } from "@/public-env";
+import { Button } from "@mantine/core";
+
+export default async function LoginPage() {
+  const participants = await getParticipants(
+    env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID,
+  );
+
+  return (
+    <section>
+      <header className="my-4 border-b border-gray-200">
+        <h1 className="text-center text-2xl font-bold">Qui êtes-tu?</h1>
+      </header>
+      <main className="flex flex-col items-center justify-center gap-4 px-4">
+        {participants.data.map((participant) => (
+          <form
+            key={participant.id}
+            className="w-full"
+            action={async (formData) => {
+              "use server";
+              formData.append("redirectTo", "/");
+              await signIn("credentials", formData);
+            }}
+          >
+            <input type="hidden" name="participantId" value={participant.id} />
+            <Button type="submit" fullWidth size="lg" variant="outline">
+              {participant.attributes.name}
+            </Button>
+          </form>
+        ))}
+      </main>
+    </section>
+  );
+}
