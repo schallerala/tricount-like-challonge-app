@@ -1,7 +1,10 @@
 {
   "name": "mini-app-score-report-challonge",
-  "version": "0.1.0",
-  "private": true,
+  "version": "1.0.0",
+  "author": {
+    "name": "Alain Schaller",
+    "email": "schallerala@gmail.com"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",

@@ -1,5 +1,9 @@
 # Challonge Score Report Mini-App
 
+> ⚠️ disclaimer, did one shot this mini-app during an afternoon to hold a tiny tournament between the BCMarly and BCAvry.
+>
+> Many improvements can be done. Like structure is not the based between RSC and client side components for example or i18n/mix between French and English. Or warning in the console between mix of dependency version.
+
 A Next.js web application that allows tournament participants to self-report scores for their matches in Challonge tournaments. This application is particularly well-suited for Swiss tournament formats but should work with other tournament formats supported by Challonge.
 
 ## Features
