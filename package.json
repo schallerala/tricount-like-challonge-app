@@ -6,7 +6,8 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "format": "prettier --write '**/*.{ts,jsx,tsx,json,md}'"
   },
   "dependencies": {
     "@mantine/core": "^8.0.2",

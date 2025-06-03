@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Challonge Score Report Mini-App
+
+A Next.js web application that allows tournament participants to self-report scores for their matches in Challonge tournaments. This application is particularly well-suited for Swiss tournament formats but should work with other tournament formats supported by Challonge.
+
+## Features
+
+- **Participant Authentication**: Participants log in as a participant of a Challonge tournament.
+  - Tournament which has to be created before hand and participants added into it too. Then, the `tournament id` should be set as env variable before build time (as built to the client side code)
+- **Match Score Reporting**: Players can view and report scores for their current open matches.
+- **Station Display**: Shows assigned game stations for matches (if configured in Challonge).
+- **Real-time Updates**: Refresh functionality to see the latest match status.
+- **Tournament Overview**: Link to the tournament bracket on Challonge for a complete overview.
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js (v18 or newer)
+- A Challonge API App (https://connect.challonge.com/challonge/apps) with an API client id and secret
+- A tournament created on Challonge
+
+### Environment Variables
+
+Create a `.env.local` file with the following variables:
+
+```
+# Following is created using: `npx auth secret` command. Read more: https://cli.authjs.dev
+AUTH_SECRET=...
+CHALLONGE_CLIENT_ID=your_client_id
+CHALLONGE_CLIENT_SECRET=your_client_secret
+NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID=your_tournament_id
+```
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Run the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Building for Production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm run start
+```
 
-## Learn More
+## Usage
 
-To learn more about Next.js, take a look at the following resources:
+1. **Login**: Participants select their name from the list of tournament participants
+2. **View Current Match**: The app displays the participant's current open match
+3. **Report Scores**: Enter scores for each player and submit
+4. **View Tournament**: Access the complete tournament bracket via the Challonge link
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Challonge API Integration
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+This application uses Challonge's v2 API. To set up API access:
 
-## Deploy on Vercel
+1. Register your app at: https://connect.challonge.com/challonge/apps
+2. Obtain your client ID and secret
+3. Add them to your environment variables
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### API Documentation
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Challonge API v2 Documentation: https://transparent-pen-8a5.notion.site/Challonge-API-v2-1-Connect-Documentation-ab016fd6b875474b9b67b9d8f8590497
+- OpenAPI/Swagger of v2 API (for now, does not work): https://api.challonge.com/v2/api_docs/single_swagger_doc#
+- Postman Collection: https://documenter.getpostman.com/view/11915787/U16jN6TK
+
+## Tech Stack
+
+- [Next.js](https://nextjs.org/) - React framework with server components
+- [TypeScript](https://www.typescriptlang.org/) - Type safety
+- [Next Auth](https://next-auth.js.org/) - Authentication
+- [Mantine UI](https://mantine.dev/) - UI components
+- [Tailwind CSS](https://tailwindcss.com/) - Styling
