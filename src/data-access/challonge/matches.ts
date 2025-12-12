@@ -2,10 +2,10 @@ import "server-only";
 import { getAccessToken } from "./auth";
 import { Type } from "@sinclair/typebox/type";
 import { Value } from "@sinclair/typebox/value";
-import { participantSchema } from "./participants";
-import { stationSchema } from "./stations";
+import { ParticipantSchema } from "./participants";
+import { StationSchema } from "./stations";
 
-const matchSchema = Type.Object({
+const MatchSchema = Type.Object({
   id: Type.String(),
   type: Type.Literal("match"),
   attributes: Type.Object({
@@ -16,34 +16,34 @@ const matchSchema = Type.Object({
     ]),
     round: Type.Integer(),
     scores: Type.String(), // Something like "X - Y",
-    scoreInSets: Type.Array(Type.Tuple([Type.Integer(), Type.Integer()])), // e.g. [2, 1] for sets
-    pointsByParticipant: Type.Array(
+    score_in_sets: Type.Array(Type.Tuple([Type.Integer(), Type.Integer()])), // e.g. [2, 1] for sets
+    points_by_participant: Type.Array(
       Type.Object({
-        participantId: Type.Integer(),
+        participant_id: Type.Integer(),
         scores: Type.Array(Type.Integer()),
       }),
     ),
     timestamps: Type.Object({
-      startedAt: Type.Union([Type.String(), Type.Null()]), // ISO 8601 date string (example: 2025-06-02T14:39:07.853Z) or null
-      createdAt: Type.Union([Type.String(), Type.Null()]), // ISO 8601 date string (example: 2025-06-02T14:39:07.853Z) or null
-      updatedAt: Type.Union([Type.String(), Type.Null()]), // ISO 8601 date string (example: 2025-06-02T14:39:07.853Z) or null
-      underwayAt: Type.Union([Type.String(), Type.Null()]), // ISO 8601 date string (example: 2025-06-02T14:39:07.853Z) or null
+      started_at: Type.Union([Type.String(), Type.Null()]), // ISO 8601 date string (example: 2025-06-02T14:39:07.853Z) or null
+      created_at: Type.Union([Type.String(), Type.Null()]), // ISO 8601 date string (example: 2025-06-02T14:39:07.853Z) or null
+      updated_at: Type.Union([Type.String(), Type.Null()]), // ISO 8601 date string (example: 2025-06-02T14:39:07.853Z) or null
+      underway_at: Type.Union([Type.String(), Type.Null()]), // ISO 8601 date string (example: 2025-06-02T14:39:07.853Z) or null
     }),
-    winners: Type.Optional(Type.Integer()),
+    winner_id: Type.Union([Type.Null(), Type.Integer()]),
   }),
   relationships: Type.Object({
-    player1: Type.Object({
-      data: Type.Object({
-        id: Type.String(),
-        type: Type.Literal("participant"),
-      }),
-    }),
-    player2: Type.Object({
-      data: Type.Object({
-        id: Type.String(),
-        type: Type.Literal("participant"),
-      }),
-    }),
+    // player1: Type.Object({
+    //   data: Type.Object({
+    //     id: Type.String(),
+    //     type: Type.Literal("participant"),
+    //   }),
+    // }),
+    // player2: Type.Object({
+    //   data: Type.Object({
+    //     id: Type.String(),
+    //     type: Type.Literal("participant"),
+    //   }),
+    // }),
     station: Type.Optional(
       Type.Object({
         data: Type.Object({
@@ -55,9 +55,9 @@ const matchSchema = Type.Object({
   }),
 });
 
-const matchesResponseSchema = Type.Object({
-  data: Type.Array(matchSchema),
-  included: Type.Array(Type.Union([participantSchema, stationSchema])),
+const MatchesResponseSchema = Type.Object({
+  data: Type.Array(MatchSchema),
+  included: Type.Array(Type.Union([StationSchema])),
 });
 
 export async function getOpenMatchForParticipant(
@@ -65,7 +65,7 @@ export async function getOpenMatchForParticipant(
   participantId: string,
 ) {
   const response = await fetch(
-    `https://api.challonge.com/v2/tournaments/${tournamentId}/matches.json?${new URLSearchParams(
+    `https://api.challonge.com/v2.1/tournaments/${tournamentId}/matches.json?${new URLSearchParams(
       { state: "open", participant_id: participantId },
     )}`,
     {
@@ -82,7 +82,7 @@ export async function getOpenMatchForParticipant(
     throw new Error(`Failed to fetch matches: ${response.statusText}`);
   }
 
-  return Value.Parse(matchesResponseSchema, await response.json());
+  return Value.Parse(MatchesResponseSchema, await response.json());
 }
 
 export async function submitScore(
@@ -95,7 +95,7 @@ export async function submitScore(
   const player2Advancing = player1.score < player2.score;
 
   const response = await fetch(
-    `https://api.challonge.com/v2/tournaments/${tournamentId}/matches/${matchId}.json`,
+    `https://api.challonge.com/v2.1/tournaments/${tournamentId}/matches/${matchId}.json`,
     {
       method: "PUT",
       headers: {

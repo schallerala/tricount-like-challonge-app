@@ -39,8 +39,6 @@ export function InProgressVersusTable({
     }
   };
 
-  console.log("InProgressVersusTable", winner);
-
   return (
     <table className="w-full">
       <tbody>
@@ -54,7 +52,7 @@ export function InProgressVersusTable({
               type="number"
               name="player1Score"
               min="0"
-              max="50"
+              max="5000"
               className="border w-full text-center border-gray-300 p-3"
               onChange={(e) => onchange("player1", e)}
               ref={player1ScoreRef}
@@ -76,7 +74,7 @@ export function InProgressVersusTable({
               type="number"
               name="player2Score"
               min="0"
-              max="50"
+              max="5000"
               className="border w-full text-center border-gray-300 p-3"
               onChange={(e) => onchange("player2", e)}
               ref={player2ScoreRef}

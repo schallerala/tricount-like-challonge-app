@@ -8,11 +8,12 @@ import {
 import { env } from "@/private-env";
 import { Value } from "@sinclair/typebox/value";
 
-const challongeOauthTokenResponseSchema = Type.Object({
+const ChallongeOauthTokenResponseSchema = Type.Object({
   access_token: Type.String(),
   token_type: Type.Literal("Bearer"),
-  expires_in: Type.Integer({ minimum: 0 }),
+  expires_in: Type.Integer({ minimum: 0, description: "Seconds until expiration" }),
   scope: Type.String(),
+  created_at: Type.Integer({ minimum: 0, description: "Unix timestamp" }),
 });
 
 export async function getAccessToken() {
@@ -43,7 +44,7 @@ export async function getAccessToken() {
   }
 
   const { access_token, expires_in } = Value.Parse(
-    challongeOauthTokenResponseSchema,
+    ChallongeOauthTokenResponseSchema,
     await response.json(),
   );
 

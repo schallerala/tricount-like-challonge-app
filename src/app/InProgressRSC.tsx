@@ -4,6 +4,7 @@ import {
   getOpenMatchForParticipant,
   submitScore,
 } from "@/data-access/challonge/matches";
+import { getParticipantDetails } from "@/data-access/challonge/participants";
 import { env } from "@/private-env";
 import "server-only";
 import { InProgressVersusTable } from "./InProgressVersusTable";
@@ -27,21 +28,21 @@ export async function InProgressRSC() {
 
   const lastMatch = matches.data.toSorted((a, b) => {
     const aStartedAt = new Date(
-      a.attributes.timestamps.startedAt || 0,
+      a.attributes.timestamps.started_at || 0,
     ).getTime();
     const bStartedAt = new Date(
-      b.attributes.timestamps.startedAt || 0,
+      b.attributes.timestamps.started_at || 0,
     ).getTime();
     return bStartedAt - aStartedAt; // Sort by startedAt in descending order
-  })[0];
+  })[0]; // there should be only one open match per participant, so pick the first one
 
-  function findParticipantName(participantId: string) {
-    return (
-      matches.included.find(
-        (p) => p.type === "participant" && p.id === participantId,
-      )?.attributes.name || "Unknown Participant"
-    );
-  }
+  const player1Id = lastMatch?.attributes.points_by_participant[0].participant_id;
+  const player2Id = lastMatch?.attributes.points_by_participant[1].participant_id;
+
+  const [player1, player2] = await Promise.all([
+    getParticipantDetails(env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID, player1Id),
+    getParticipantDetails(env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID, player2Id)
+  ] as const);
 
   function findStationName(stationId: string) {
     return (
@@ -77,11 +78,11 @@ export async function InProgressRSC() {
               env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID,
               lastMatch.id,
               {
-                id: lastMatch.relationships.player1.data.id,
+                id: player1!.id,
                 score: validFormData.player1Score,
               },
               {
-                id: lastMatch.relationships.player2.data.id,
+                id: player2!.id,
                 score: validFormData.player2Score,
               },
             );
@@ -92,16 +93,12 @@ export async function InProgressRSC() {
         >
           <InProgressVersusTable
             player1Props={{
-              id: lastMatch.relationships.player1.data.id,
-              name: findParticipantName(
-                lastMatch.relationships.player1.data.id,
-              ),
+              id: player1!.id,
+              name: player1!.attributes.name,
             }}
             player2Props={{
-              id: lastMatch.relationships.player2.data.id,
-              name: findParticipantName(
-                lastMatch.relationships.player2.data.id,
-              ),
+              id: player2!.id,
+              name: player2!.attributes.name,
             }}
           />
 

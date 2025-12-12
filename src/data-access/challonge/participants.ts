@@ -2,24 +2,25 @@ import "server-only";
 import { getAccessToken } from "./auth";
 import { Type } from "@sinclair/typebox/type";
 import { Value } from "@sinclair/typebox/value";
+import { cache } from "react";
 
-export const participantSchema = Type.Object({
+export const ParticipantSchema = Type.Object({
   id: Type.String(),
   type: Type.Literal("participant"),
   attributes: Type.Object({
     seed: Type.Integer(),
-    tournamentId: Type.Integer(),
+    tournament_id: Type.Integer(),
     name: Type.String(),
   }),
 });
 
-const participantsResponseSchema = Type.Object({
-  data: Type.Array(participantSchema),
+const ParticipantsResponseSchema = Type.Object({
+  data: Type.Array(ParticipantSchema),
 });
 
-export async function getParticipants(tournamentId: string) {
+export const getParticipants = cache(async (tournamentId: string) => {
   const response = await fetch(
-    `https://api.challonge.com/v2/tournaments/${tournamentId}/participants.json`,
+    `https://api.challonge.com/v2.1/tournaments/${tournamentId}/participants.json`,
     {
       headers: {
         "Authorization-Type": "v2",
@@ -34,5 +35,17 @@ export async function getParticipants(tournamentId: string) {
     throw new Error(`Failed to fetch participants: ${response.statusText}`);
   }
 
-  return Value.Parse(participantsResponseSchema, await response.json());
+  return Value.Parse(ParticipantsResponseSchema, await response.json());
+});
+
+export async function getParticipantDetails(tournamentId: string, participantId?: string | number) {
+  if (!participantId) {
+    return null;
+  }
+
+  const participants = await getParticipants(tournamentId);
+
+  const participantIdStr = String(participantId);
+
+  return participants.data.find(p => p.id === participantIdStr) || null;
 }
