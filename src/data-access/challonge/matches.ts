@@ -2,7 +2,6 @@ import "server-only";
 import { getAccessToken } from "./auth";
 import { Type } from "@sinclair/typebox/type";
 import { Value } from "@sinclair/typebox/value";
-import { ParticipantSchema } from "./participants";
 import { StationSchema } from "./stations";
 
 const MatchSchema = Type.Object({
