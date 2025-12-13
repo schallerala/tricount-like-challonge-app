@@ -12,7 +12,7 @@ export default function LogoutPage() {
           type="submit"
           className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600"
         >
-          Logout
+          Déconnexion
         </button>
       </form>
     </section>

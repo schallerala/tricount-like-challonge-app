@@ -114,13 +114,13 @@ export async function InProgressRSC() {
               type="submit"
               className="bg-blue-500 text-white px-4 py-2 rounded"
             >
-              Submit Scores
+              Soumettre les scores
             </button>
           </div>
         </form>
       ) : (
         <>
-          <p className="mb-2">No matches in progress.</p>
+          <p className="mb-2">Aucun match en cours.</p>
           <Button
             onClick={async () => {
               "use server";

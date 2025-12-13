@@ -32,7 +32,7 @@ export default async function Home() {
       <main className="my-2">
         <RootPageTabs
           inProgressChildren={
-            <Suspense fallback={<div>Loading...</div>}>
+            <Suspense fallback={<div>Chargement...</div>}>
               <InProgressRSC />
             </Suspense>
           }
