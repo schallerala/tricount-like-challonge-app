@@ -86,7 +86,7 @@ export async function InProgressRSC({tournamentId}: {tournamentId: string}) {
               },
             );
 
-            revalidatePath("/");
+            revalidatePath(`/${tournamentId}`);
           }}
           className="w-full"
         >
@@ -112,7 +112,7 @@ export async function InProgressRSC({tournamentId}: {tournamentId: string}) {
           <Button
             onClick={async () => {
               "use server";
-              revalidatePath("/");
+              revalidatePath(`/${tournamentId}`);
             }}
           >
             <RefreshCw className="text-white" />
