@@ -1,42 +1,23 @@
-import { auth, signOut } from "@/auth";
-import { LogOut } from "lucide-react";
-import { redirect } from "next/navigation";
-import { RootPageTabs } from "./RootPageTabs";
-import { Suspense } from "react";
-import { InProgressRSC } from "./InProgressRSC";
+import { getTournaments } from "@/data-access/challonge/tournaments";
+import { Button } from "@mantine/core";
+import Link from "next/link";
 
-export default async function Home() {
-  const session = await auth();
+export const dynamic = 'force-dynamic';
 
-  if (!session?.user) {
-    return redirect("/login");
-  }
+export default async function TournamentPage() {
+  const tournaments = await getTournaments();
 
   return (
     <section>
-      <header className="p-4 border-b border-gray-200 relative">
-        <p className="text-gray-500">Equipe</p>
-        <h1 className="text-2xl font-bold">{session.user.name}</h1>
-        <form
-          className="absolute right-5 top-[50%] transform-[translateY(-50%)]"
-          action={async () => {
-            "use server";
-            return signOut({ redirectTo: "/login" });
-          }}
-        >
-          <button type="submit">
-            <LogOut />
-          </button>
-        </form>
+      <header className="my-4 border-b border-gray-200">
+        <h1 className="text-center text-2xl font-bold">Quel tournoi participes-tu?</h1>
       </header>
-      <main className="my-2">
-        <RootPageTabs
-          inProgressChildren={
-            <Suspense fallback={<div>Chargement...</div>}>
-              <InProgressRSC />
-            </Suspense>
-          }
-        />
+      <main className="flex flex-col items-center justify-center gap-4 px-4">
+        {tournaments.data.map((tournament) => (
+          <Button key={tournament.id} fullWidth size="lg" variant="outline" href={`/${tournament.attributes.url}`} component={Link}>
+            {tournament.attributes.name}
+          </Button>
+        ))}
       </main>
     </section>
   );

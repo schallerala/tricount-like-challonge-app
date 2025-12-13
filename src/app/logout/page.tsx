@@ -5,7 +5,7 @@ export default function LogoutPage() {
         action={async () => {
           "use server";
           const { signOut } = await import("@/auth");
-          return signOut({ redirectTo: "/login" });
+          return signOut({ redirectTo: "/" });
         }}
       >
         <button

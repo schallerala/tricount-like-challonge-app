@@ -3,11 +3,11 @@ import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { Type, TypeBoxError } from "@sinclair/typebox/type";
 import { Value } from "@sinclair/typebox/value";
-import { getParticipants } from "@/data-access/challonge/participants";
-import { env } from "@/public-env";
+import { getParticipantDetails } from "@/data-access/challonge/participants";
 
-export const signInSchema = Type.Object({
+export const SignInSchema = Type.Object({
   participantId: Type.Integer({ minimum: 10 }),
+  tournamentId: Type.String(),
 });
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
@@ -15,27 +15,26 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     Credentials({
       credentials: {
         participantId: {},
+        tournamentId: {},
       },
       authorize: async (credentials) => {
         try {
-          const { participantId } = Value.Parse(signInSchema, credentials);
+          const { participantId, tournamentId } = Value.Parse(SignInSchema, credentials);
 
           // check if part of the participants of the tournament
-          const allParticipants = await getParticipants(
-            env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID,
-          );
-          const participant = allParticipants.data.find(
-            (p) => p.id === participantId.toString(),
-          );
+          const participant = await getParticipantDetails(tournamentId, participantId);
 
           if (!participant) {
             throw new Error("Not found participant");
           }
 
+          debugger;
+
           // return JSON object with the user data
           return {
             id: participant.id,
             name: participant.attributes.name,
+            tournamentId: participant.attributes.tournament_id,
           };
         } catch (error) {
           if (error instanceof TypeBoxError) {

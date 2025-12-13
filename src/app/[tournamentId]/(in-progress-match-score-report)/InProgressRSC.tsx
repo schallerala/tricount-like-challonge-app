@@ -5,25 +5,24 @@ import {
   submitScore,
 } from "@/data-access/challonge/matches";
 import { getParticipantDetails } from "@/data-access/challonge/participants";
-import { env } from "@/private-env";
 import "server-only";
 import { InProgressVersusTable } from "./InProgressVersusTable";
-import { MapPinIcon, RefreshCw } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import { Type } from "@sinclair/typebox/type";
 import { Value } from "@sinclair/typebox/value";
 import { revalidatePath } from "next/cache";
 import { Button } from "@mantine/core";
 
-export async function InProgressRSC() {
+export async function InProgressRSC({tournamentId}: {tournamentId: string}) {
   const session = await auth();
 
   if (!session?.user) {
-    return null; // or redirect to login
+    return null;
   }
 
   const matches = await getOpenMatchForParticipant(
-    env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID,
-    (await getAuthParticipant())!.id,
+    tournamentId,
+    (await getAuthParticipant(tournamentId))!.id,
   );
 
   const lastMatch = matches.data.toSorted((a, b) => {
@@ -40,8 +39,8 @@ export async function InProgressRSC() {
   const player2Id = lastMatch?.attributes.points_by_participant[1].participant_id;
 
   const [player1, player2] = await Promise.all([
-    getParticipantDetails(env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID, player1Id),
-    getParticipantDetails(env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID, player2Id)
+    getParticipantDetails(tournamentId, player1Id),
+    getParticipantDetails(tournamentId, player2Id)
   ] as const);
 
   function findStationName(stationId: string) {
@@ -75,7 +74,7 @@ export async function InProgressRSC() {
             }
 
             await submitScore(
-              env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID,
+              tournamentId,
               lastMatch.id,
               {
                 id: player1!.id,
@@ -100,23 +99,12 @@ export async function InProgressRSC() {
               id: player2!.id,
               name: player2!.attributes.name,
             }}
+            stationName={
+              lastMatch.relationships.station
+                ? findStationName(lastMatch.relationships.station.data.id)
+                : undefined
+            }
           />
-
-          {lastMatch.relationships.station && (
-            <p className="mt-8 text-gray-500 flex gap-x-3">
-              <MapPinIcon />
-              {findStationName(lastMatch.relationships.station.data.id)}
-            </p>
-          )}
-
-          <div className="mt-12 flex justify-end">
-            <button
-              type="submit"
-              className="bg-blue-500 text-white px-4 py-2 rounded"
-            >
-              Soumettre les scores
-            </button>
-          </div>
         </form>
       ) : (
         <>

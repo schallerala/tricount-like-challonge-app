@@ -1,13 +1,15 @@
 "use client";
 
-import { env } from "@/public-env";
 import { Tabs } from "@mantine/core";
+import { useParams } from "next/navigation";
 
 export function RootPageTabs({
   inProgressChildren,
 }: {
   inProgressChildren: React.ReactNode;
 }) {
+  const { tournamentId } = useParams<{tournamentId: string }>()
+
   return (
     <Tabs defaultValue="in-progress">
       <Tabs.List justify="center">
@@ -28,7 +30,7 @@ export function RootPageTabs({
             Retrouvé l&apos;ensemble des matches et le tableau avec{" "}
             <a
               className="text-blue-500 hover:underline"
-              href={`https://challonge.com/${env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID}`}
+              href={`https://challonge.com/${tournamentId}`}
               target="_blank"
             >
               ce lien

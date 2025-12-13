@@ -1,13 +1,19 @@
 import { signIn } from "@/auth";
 import { getParticipants } from "@/data-access/challonge/participants";
-import { env } from "@/public-env";
 import { Button } from "@mantine/core";
 
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+export default async function LoginPage({
+  params,
+}: {
+  params: Promise<{ tournamentId: string }>
+}) {
+  const { tournamentId } = await params;
+
   const participants = await getParticipants(
-    env.NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID,
+    tournamentId,
+    true
   );
 
   return (
@@ -22,11 +28,12 @@ export default async function LoginPage() {
             className="w-full"
             action={async (formData) => {
               "use server";
-              formData.append("redirectTo", "/");
+              formData.append("redirectTo", `/${tournamentId}`);
               await signIn("credentials", formData);
             }}
           >
             <input type="hidden" name="participantId" value={participant.id} />
+            <input type="hidden" name="tournamentId" value={tournamentId} />
             <Button type="submit" fullWidth size="lg" variant="outline">
               {participant.attributes.name}
             </Button>

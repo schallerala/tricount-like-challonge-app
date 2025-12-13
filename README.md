@@ -32,7 +32,6 @@ Create a `.env.local` file with the following variables:
 AUTH_SECRET=...
 CHALLONGE_CLIENT_ID=your_client_id
 CHALLONGE_CLIENT_SECRET=your_client_secret
-NEXT_PUBLIC_CHALLONGE_TOURNAMENT_ID=your_tournament_id
 ```
 
 ### Installation
