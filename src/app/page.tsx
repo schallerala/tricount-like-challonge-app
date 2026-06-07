@@ -1,7 +1,5 @@
 import { getTournaments } from "@/data-access/challonge/tournaments";
 import { Button } from "@mantine/core";
-import { revalidateTag } from "next/cache";
-import { redirect } from "next/navigation";
 import Link from "next/link";
 
 export const dynamic = 'force-dynamic';

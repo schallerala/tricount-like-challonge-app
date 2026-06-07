@@ -1,6 +1,5 @@
 import { auth, signOut } from "@/auth";
 import { LogOut } from "lucide-react";
-import { redirect } from "next/navigation";
 import { RootPageTabs } from "./RootPageTabs";
 import { Suspense } from "react";
 import { InProgressRSC } from "./InProgressRSC";
