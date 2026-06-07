@@ -15,7 +15,7 @@ export default async function Home({
   const { tournamentId } = await params;
 
   if (!session?.user) {
-    return redirect(`/${tournamentId}/login`);
+    return null;
   }
 
   return (

@@ -14,6 +14,7 @@ const TournamentSchema = Type.Object({
       Type.Literal("pending"),
       Type.Literal("underway"),
       Type.Literal("complete"),
+      Type.Literal("awaiting_review"),
     ]),
     timestamps: Type.Object({
       starts_at: Type.Union([Type.String(), Type.Null()]), // ISO 8601 date string (example: 2025-06-02T14:39:07.853Z) or null
@@ -41,6 +42,10 @@ export async function getTournaments(onlyInProgress = true) {
         "Content-Type": "application/vnd.api+json",
         Accept: "application/json",
       },
+      cache: 'force-cache',
+      next: {
+        tags: ['tournaments']
+      }
     },
   );
 
@@ -48,5 +53,7 @@ export async function getTournaments(onlyInProgress = true) {
     throw new Error(`Failed to fetch matches: ${response.statusText}`);
   }
 
-  return Value.Parse(TournamentsResponseSchema, await response.json());
+  const body = await response.json()
+
+  return Value.Parse(TournamentsResponseSchema, body);
 }

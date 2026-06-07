@@ -28,8 +28,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             throw new Error("Not found participant");
           }
 
-          debugger;
-
           // return JSON object with the user data
           return {
             id: participant.id,
