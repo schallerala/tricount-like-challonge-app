@@ -27,11 +27,12 @@ export function RootPageTabs({
         <div className="p-4">
           <h2 className="text-xl font-bold">Vue d&apos;ensemble</h2>
           <p className="mb-4">
-            Retrouvé l&apos;ensemble des matches et le tableau avec{" "}
+            Retrouvez l&apos;ensemble des matchs et le tableau avec{" "}
             <a
               className="text-blue-500 hover:underline"
               href={`https://challonge.com/${tournamentId}`}
               target="_blank"
+              rel="noopener noreferrer"
             >
               ce lien
             </a>

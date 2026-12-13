@@ -16,7 +16,7 @@ export default async function LoginPage({
   return (
     <section>
       <header className="my-4 border-b border-gray-200">
-        <h1 className="text-center text-2xl font-bold">Qui êtes-tu?</h1>
+        <h1 className="text-center text-2xl font-bold">Qui es-tu ?</h1>
       </header>
       <main className="flex flex-col items-center justify-center gap-4 px-4">
         {participants.data.map((participant) => (

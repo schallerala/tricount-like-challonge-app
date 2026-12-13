@@ -9,7 +9,7 @@ A Next.js web application that allows tournament participants to self-report sco
 ## Features
 
 - **Participant Authentication**: Participants log in as a participant of a Challonge tournament.
-  - Tournament which has to be created before hand and participants added into it too. Then, the `tournament id` should be set as env variable before build time (as built to the client side code)
+  - Tournaments created and started on Challonge are listed automatically on the home page, allowing participants to select their tournament and switch between tournaments.
 - **Match Score Reporting**: Players can view and report scores for their current open matches.
 - **Station Display**: Shows assigned game stations for matches (if configured in Challonge).
 - **Real-time Updates**: Refresh functionality to see the latest match status.

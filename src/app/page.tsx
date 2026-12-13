@@ -10,7 +10,7 @@ export default async function TournamentPage() {
   return (
     <section>
       <header className="my-4 border-b border-gray-200">
-        <h1 className="text-center text-2xl font-bold">Quel tournoi participes-tu?</h1>
+        <h1 className="text-center text-2xl font-bold">À quel tournoi participes-tu ?</h1>
       </header>
       <main className="flex flex-col items-center justify-center gap-4 px-4">
         {tournaments.data.map((tournament) => (

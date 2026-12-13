@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Report Score",
-  description: "Tournoi du lundi 2 juin entre BC Avry-BC Marly",
+  description: "Application de rapport de scores pour les tournois Challonge",
 };
 
 const theme = createTheme({

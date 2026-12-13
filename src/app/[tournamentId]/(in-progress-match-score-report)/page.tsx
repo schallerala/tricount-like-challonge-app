@@ -1,5 +1,6 @@
 import { auth, signOut } from "@/auth";
-import { LogOut } from "lucide-react";
+import { ArrowLeft, LogOut } from "lucide-react";
+import Link from "next/link";
 import { RootPageTabs } from "./RootPageTabs";
 import { Suspense } from "react";
 import { InProgressRSC } from "./InProgressRSC";
@@ -19,20 +20,34 @@ export default async function Home({
 
   return (
     <section>
-      <header className="p-4 border-b border-gray-200 relative">
-        <p className="text-gray-500">Equipe</p>
-        <h1 className="text-2xl font-bold">{session.user.name}</h1>
-        <form
-          className="absolute right-5 top-[50%] transform-[translateY(-50%)]"
-          action={async () => {
-            "use server";
-            return signOut({ redirectTo: `/` });
-          }}
+      <header className="p-4 border-b border-gray-200">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 mb-2"
         >
-          <button type="submit">
-            <LogOut />
-          </button>
-        </form>
+          <ArrowLeft className="h-4 w-4" />
+          <span>Changer de tournoi</span>
+        </Link>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="text-gray-500">Équipe</p>
+            <h1 className="text-2xl font-bold">{session.user.name}</h1>
+          </div>
+          <form
+            action={async () => {
+              "use server";
+              return signOut({ redirectTo: `/` });
+            }}
+          >
+            <button
+              type="submit"
+              aria-label="Déconnexion"
+              className="p-2 text-gray-700 hover:text-gray-900"
+            >
+              <LogOut />
+            </button>
+          </form>
+        </div>
       </header>
       <main className="my-2">
         <RootPageTabs
