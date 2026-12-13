@@ -12,16 +12,22 @@ export async function getAuthParticipant(tournamentId: string) {
     return null;
   }
 
-  const allParticipants = await getParticipants(
-    tournamentId,
-  );
-  const foundParticipantId = allParticipants.data.find(
-    (p) => p.attributes.name === session.user!.name,
-  );
-
-  if (!foundParticipantId) {
-    redirect(`/api/logoutAndAuthIntoOtherTournament?${new URLSearchParams({ tournamentId })}`)
+  if (session.user.tournamentId !== tournamentId) {
+    redirect(
+      `/api/logoutAndAuthIntoOtherTournament?${new URLSearchParams({ tournamentId })}`,
+    );
   }
 
-  return foundParticipantId;
+  const allParticipants = await getParticipants(tournamentId);
+  const foundParticipant = allParticipants.data.find(
+    (p) => p.id === session.user.id,
+  );
+
+  if (!foundParticipant) {
+    redirect(
+      `/api/logoutAndAuthIntoOtherTournament?${new URLSearchParams({ tournamentId })}`,
+    );
+  }
+
+  return foundParticipant;
 }
