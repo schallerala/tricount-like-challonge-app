@@ -1,5 +1,10 @@
+import { ChallongeRateLimitNotice } from "@/app/ChallongeRateLimitNotice";
 import { auth } from "@/auth";
 import { getAuthParticipant } from "@/auth/participant";
+import {
+  CHALLONGE_RATE_LIMIT_MESSAGE,
+  isChallongeRateLimitError,
+} from "@/data-access/challonge/errors";
 import {
   getOpenMatchForParticipant,
   submitScore,
@@ -28,38 +33,66 @@ export async function InProgressRSC({
     return null;
   }
 
-  const authParticipant = await getAuthParticipant(tournamentId);
-  if (!authParticipant) {
-    return null;
+  let matches: Awaited<ReturnType<typeof getOpenMatchForParticipant>>;
+  let lastMatch: (typeof matches)["data"][number] | undefined;
+  let player1: Awaited<ReturnType<typeof getParticipantDetails>> = null;
+  let player2: Awaited<ReturnType<typeof getParticipantDetails>> = null;
+
+  try {
+    const authParticipant = await getAuthParticipant(tournamentId);
+    if (!authParticipant) {
+      return null;
+    }
+
+    matches = await getOpenMatchForParticipant(
+      tournamentId,
+      authParticipant.id,
+    );
+
+    lastMatch = matches.data.toSorted((a, b) => {
+      const aStartedAt = new Date(
+        a.attributes.timestamps.started_at || 0,
+      ).getTime();
+      const bStartedAt = new Date(
+        b.attributes.timestamps.started_at || 0,
+      ).getTime();
+      return bStartedAt - aStartedAt; // Sort by startedAt in descending order
+    })[0]; // there should be only one open match per participant, so pick the first one
+
+    const player1Id =
+      lastMatch?.attributes.points_by_participant[0]?.participant_id;
+    const player2Id =
+      lastMatch?.attributes.points_by_participant[1]?.participant_id;
+
+    [player1, player2] =
+      player1Id != null && player2Id != null
+        ? await Promise.all([
+            getParticipantDetails(tournamentId, player1Id),
+            getParticipantDetails(tournamentId, player2Id),
+          ] as const)
+        : [null, null];
+  } catch (error) {
+    if (isChallongeRateLimitError(error)) {
+      return (
+        <section className="p-4">
+          <ChallongeRateLimitNotice>
+            <form
+              action={async () => {
+                "use server";
+                revalidatePath(`/${tournamentId}`);
+              }}
+            >
+              <Button type="submit" aria-label="Rafraîchir">
+                <RefreshCw className="text-white" />
+              </Button>
+            </form>
+          </ChallongeRateLimitNotice>
+        </section>
+      );
+    }
+
+    throw error;
   }
-
-  const matches = await getOpenMatchForParticipant(
-    tournamentId,
-    authParticipant.id,
-  );
-
-  const lastMatch = matches.data.toSorted((a, b) => {
-    const aStartedAt = new Date(
-      a.attributes.timestamps.started_at || 0,
-    ).getTime();
-    const bStartedAt = new Date(
-      b.attributes.timestamps.started_at || 0,
-    ).getTime();
-    return bStartedAt - aStartedAt; // Sort by startedAt in descending order
-  })[0]; // there should be only one open match per participant, so pick the first one
-
-  const player1Id =
-    lastMatch?.attributes.points_by_participant[0]?.participant_id;
-  const player2Id =
-    lastMatch?.attributes.points_by_participant[1]?.participant_id;
-
-  const [player1, player2] =
-    player1Id != null && player2Id != null
-      ? await Promise.all([
-          getParticipantDetails(tournamentId, player1Id),
-          getParticipantDetails(tournamentId, player2Id),
-        ] as const)
-      : [null, null];
 
   function findStationName(stationId: string) {
     return (
@@ -108,6 +141,10 @@ export async function InProgressRSC({
         );
       } catch (error) {
         console.error("Failed to submit score:", error);
+        if (isChallongeRateLimitError(error)) {
+          return { error: CHALLONGE_RATE_LIMIT_MESSAGE };
+        }
+
         return {
           error: "Impossible d'enregistrer les scores. Veuillez réessayer.",
         };

@@ -7,6 +7,7 @@ import {
 } from "./utils/token-memory-store";
 import { env } from "@/private-env";
 import { Value } from "@sinclair/typebox/value";
+import { assertChallongeResponseOk } from "./errors";
 
 const ChallongeOauthTokenResponseSchema = Type.Object({
   access_token: Type.String(),
@@ -38,9 +39,7 @@ async function fetchNewAccessToken(): Promise<string> {
     }),
   });
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch access token: ${response.statusText}`);
-  }
+  assertChallongeResponseOk(response, "Failed to fetch access token");
 
   const { access_token, expires_in } = Value.Parse(
     ChallongeOauthTokenResponseSchema,

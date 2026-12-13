@@ -1,5 +1,6 @@
 import "server-only";
 import { getAccessToken } from "./auth";
+import { assertChallongeResponseOk } from "./errors";
 import { Static } from "@sinclair/typebox";
 import { Type } from "@sinclair/typebox/type";
 import { Value } from "@sinclair/typebox/value";
@@ -84,11 +85,7 @@ async function fetchParticipantsFromChallonge(
     return etagEntry.data;
   }
 
-  if (!firstResponse.ok) {
-    throw new Error(
-      `Failed to fetch participants: ${firstResponse.statusText}`,
-    );
-  }
+  assertChallongeResponseOk(firstResponse, "Failed to fetch participants");
 
   const firstPageEtag = firstResponse.headers.get("etag");
   const firstPage = Value.Parse(
@@ -106,11 +103,7 @@ async function fetchParticipantsFromChallonge(
       headers: baseHeaders,
     });
 
-    if (!pageResponse.ok) {
-      throw new Error(
-        `Failed to fetch participants: ${pageResponse.statusText}`,
-      );
-    }
+    assertChallongeResponseOk(pageResponse, "Failed to fetch participants");
 
     const page = Value.Parse(
       ParticipantsPageResponseSchema,

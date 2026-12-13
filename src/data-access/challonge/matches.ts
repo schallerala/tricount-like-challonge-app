@@ -1,5 +1,6 @@
 import "server-only";
 import { getAccessToken } from "./auth";
+import { assertChallongeResponseOk } from "./errors";
 import { Static } from "@sinclair/typebox";
 import { Type } from "@sinclair/typebox/type";
 import { Value } from "@sinclair/typebox/value";
@@ -120,9 +121,7 @@ async function fetchOpenMatchesFromChallonge(
     return etagEntry.data;
   }
 
-  if (!firstResponse.ok) {
-    throw new Error(`Failed to fetch matches: ${firstResponse.statusText}`);
-  }
+  assertChallongeResponseOk(firstResponse, "Failed to fetch matches");
 
   const firstPageEtag = firstResponse.headers.get("etag");
   const firstPage = Value.Parse(
@@ -145,9 +144,7 @@ async function fetchOpenMatchesFromChallonge(
       headers: baseHeaders,
     });
 
-    if (!pageResponse.ok) {
-      throw new Error(`Failed to fetch matches: ${pageResponse.statusText}`);
-    }
+    assertChallongeResponseOk(pageResponse, "Failed to fetch matches");
 
     const page = Value.Parse(
       RawMatchesPageResponseSchema,
@@ -267,9 +264,7 @@ export async function submitScore(
     },
   );
 
-  if (!response.ok) {
-    throw new Error(`Failed to submit score: ${response.statusText}`);
-  }
+  assertChallongeResponseOk(response, "Failed to submit score");
 
   await invalidateCachedOpenMatches(tournamentId);
 

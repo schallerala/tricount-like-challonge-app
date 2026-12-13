@@ -1,6 +1,7 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
 import { getAccessToken } from "./auth";
+import { assertChallongeResponseOk } from "./errors";
 import { Static } from "@sinclair/typebox";
 import { Type } from "@sinclair/typebox/type";
 import { Value } from "@sinclair/typebox/value";
@@ -71,9 +72,7 @@ async function fetchTournamentsFromChallonge(
     return cachedEntry.data;
   }
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch tournaments: ${response.statusText}`);
-  }
+  assertChallongeResponseOk(response, "Failed to fetch tournaments");
 
   const body = await response.json();
   const parsed = Value.Parse(TournamentsResponseSchema, body);
