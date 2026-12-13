@@ -19,7 +19,8 @@ A Next.js web application that allows tournament participants to self-report sco
 
 ### Prerequisites
 
-- Node.js (v18 or newer)
+- Node.js (v22 or newer)
+- [nub](https://nubjs.com/) for local development (`pnpm` is also supported)
 - A Challonge API App (https://connect.challonge.com/challonge/apps) with an API client id and secret
 - A tournament created on Challonge
 
@@ -40,23 +41,26 @@ CHALLONGE_CLIENT_SECRET=your_client_secret
 2. Install dependencies:
 
 ```bash
-npm install
+nub install
 ```
 
 3. Run the development server:
 
 ```bash
-npm run dev
+nub run dev
 ```
 
 4. Open [http://localhost:3000](http://localhost:3000) in your browser
 
-### Building for Production
+### Building & Linting
 
 ```bash
-npm run build
-npm run start
+nub run lint
+nub run build
+nub run start
 ```
+
+> **Note:** `pnpm-lock.yaml` and the `packageManager` field in `package.json` are kept for Render.com native Node.js + pnpm deployment compatibility. `nub` natively reads and writes `pnpm-lock.yaml`.
 
 ## Usage
 

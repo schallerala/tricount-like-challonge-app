@@ -1,0 +1,5 @@
+{
+  "$schema": "https://nubjs.com/schema/latest.json",
+  // Let Next.js handle .env* loading and precedence itself
+  "envFile": false
+}
