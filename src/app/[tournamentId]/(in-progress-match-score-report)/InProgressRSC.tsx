@@ -7,22 +7,35 @@ import {
 import { getParticipantDetails } from "@/data-access/challonge/participants";
 import "server-only";
 import { InProgressVersusTable } from "./InProgressVersusTable";
+import {
+  parseScoreFormData,
+  type SubmitScoreState,
+} from "./score-validation";
 import { RefreshCw } from "lucide-react";
-import { Type } from "@sinclair/typebox/type";
-import { Value } from "@sinclair/typebox/value";
 import { revalidatePath } from "next/cache";
 import { Button } from "@mantine/core";
 
-export async function InProgressRSC({tournamentId}: {tournamentId: string}) {
+export type { SubmitScoreState };
+
+export async function InProgressRSC({
+  tournamentId,
+}: {
+  tournamentId: string;
+}) {
   const session = await auth();
 
   if (!session?.user) {
     return null;
   }
 
+  const authParticipant = await getAuthParticipant(tournamentId);
+  if (!authParticipant) {
+    return null;
+  }
+
   const matches = await getOpenMatchForParticipant(
     tournamentId,
-    (await getAuthParticipant(tournamentId))!.id,
+    authParticipant.id,
   );
 
   const lastMatch = matches.data.toSorted((a, b) => {
@@ -35,13 +48,18 @@ export async function InProgressRSC({tournamentId}: {tournamentId: string}) {
     return bStartedAt - aStartedAt; // Sort by startedAt in descending order
   })[0]; // there should be only one open match per participant, so pick the first one
 
-  const player1Id = lastMatch?.attributes.points_by_participant[0].participant_id;
-  const player2Id = lastMatch?.attributes.points_by_participant[1].participant_id;
+  const player1Id =
+    lastMatch?.attributes.points_by_participant[0]?.participant_id;
+  const player2Id =
+    lastMatch?.attributes.points_by_participant[1]?.participant_id;
 
-  const [player1, player2] = await Promise.all([
-    getParticipantDetails(tournamentId, player1Id),
-    getParticipantDetails(tournamentId, player2Id)
-  ] as const);
+  const [player1, player2] =
+    player1Id != null && player2Id != null
+      ? await Promise.all([
+          getParticipantDetails(tournamentId, player1Id),
+          getParticipantDetails(tournamentId, player2Id),
+        ] as const)
+      : [null, null];
 
   function findStationName(stationId: string) {
     return (
@@ -50,75 +68,90 @@ export async function InProgressRSC({tournamentId}: {tournamentId: string}) {
     );
   }
 
+  if (lastMatch && player1 && player2) {
+    const matchId = lastMatch.id;
+    const p1Id = player1.id;
+    const p2Id = player2.id;
+
+    async function submitMatchScore(
+      _prevState: SubmitScoreState,
+      formData: FormData,
+    ): Promise<SubmitScoreState> {
+      "use server";
+
+      const currentSession = await auth();
+      if (
+        !currentSession?.user?.id ||
+        currentSession.user.tournamentId !== tournamentId ||
+        (currentSession.user.id !== p1Id && currentSession.user.id !== p2Id)
+      ) {
+        return { error: "Session invalide. Veuillez vous reconnecter." };
+      }
+
+      const parsed = parseScoreFormData(formData);
+      if (!parsed.success) {
+        return { error: parsed.error };
+      }
+
+      try {
+        await submitScore(
+          tournamentId,
+          matchId,
+          {
+            id: p1Id,
+            score: parsed.data.player1Score,
+          },
+          {
+            id: p2Id,
+            score: parsed.data.player2Score,
+          },
+        );
+      } catch (error) {
+        console.error("Failed to submit score:", error);
+        return {
+          error: "Impossible d'enregistrer les scores. Veuillez réessayer.",
+        };
+      }
+
+      revalidatePath(`/${tournamentId}`);
+      return { error: null };
+    }
+
+    return (
+      <section className="p-4">
+        <InProgressVersusTable
+          submitAction={submitMatchScore}
+          player1Props={{
+            id: player1.id,
+            name: player1.attributes.name,
+          }}
+          player2Props={{
+            id: player2.id,
+            name: player2.attributes.name,
+          }}
+          stationName={
+            lastMatch.relationships.station
+              ? findStationName(lastMatch.relationships.station.data.id)
+              : undefined
+          }
+        />
+      </section>
+    );
+  }
+
   return (
     <section className="p-4">
-      {lastMatch ? (
-        <form
-          action={async (formData: FormData) => {
-            "use server";
-            let validFormData;
-            try {
-              validFormData = Value.Parse(
-                Type.Object({
-                  player1Score: Type.Integer(),
-                  player2Score: Type.Integer(),
-                }),
-                {
-                  player1Score: formData.get("player1Score"),
-                  player2Score: formData.get("player2Score"),
-                },
-              );
-            } catch (error) {
-              console.error("Invalid form data:", error);
-              return;
-            }
-
-            await submitScore(
-              tournamentId,
-              lastMatch.id,
-              {
-                id: player1!.id,
-                score: validFormData.player1Score,
-              },
-              {
-                id: player2!.id,
-                score: validFormData.player2Score,
-              },
-            );
-
-            revalidatePath(`/${tournamentId}`);
-          }}
-          className="w-full"
-        >
-          <InProgressVersusTable
-            player1Props={{
-              id: player1!.id,
-              name: player1!.attributes.name,
-            }}
-            player2Props={{
-              id: player2!.id,
-              name: player2!.attributes.name,
-            }}
-            stationName={
-              lastMatch.relationships.station
-                ? findStationName(lastMatch.relationships.station.data.id)
-                : undefined
-            }
-          />
-        </form>
-      ) : (
-        <>
-          <p className="mb-2">Aucun match en cours.</p>
-          <Button
-            onClick={async () => {
-              "use server";
-              revalidatePath(`/${tournamentId}`);
-            }}
-          >
-            <RefreshCw className="text-white" />
-          </Button>
-        </>
-      )}
+      <p className="mb-2">Aucun match en cours.</p>
+      <form
+        action={async () => {
+          "use server";
+          revalidatePath(`/${tournamentId}`);
+        }}
+      >
+        <Button type="submit" aria-label="Rafraîchir">
+          <RefreshCw className="text-white" />
+        </Button>
+      </form>
     </section>
   );
 }
