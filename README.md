@@ -60,7 +60,7 @@ nub run build
 nub run start
 ```
 
-> **Note:** `pnpm-lock.yaml` and the `packageManager` field in `package.json` are kept for Render.com native Node.js + pnpm deployment compatibility. `nub` natively reads and writes `pnpm-lock.yaml`.
+> **Note:** `pnpm-lock.yaml` and the `packageManager` field in `package.json` are kept for Render.com native Node.js + pnpm deployment compatibility. `nub` natively reads and writes `pnpm-lock.yaml`. For Render.com deployments, configure `/api/health` as the Health Check Path.
 
 ## Usage
 
@@ -90,3 +90,7 @@ This application uses Challonge's v2 API. To set up API access:
 - [Next Auth](https://next-auth.js.org/) - Authentication
 - [Mantine UI](https://mantine.dev/) - UI components
 - [Tailwind CSS](https://tailwindcss.com/) - Styling
+
+## TODO
+
+- Migrate authentication from NextAuth to [better-auth](https://www.better-auth.com/) in the future.
