@@ -1,5 +1,7 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { getAccessToken } from "./auth";
+import { Static } from "@sinclair/typebox";
 import { Type } from "@sinclair/typebox/type";
 import { Value } from "@sinclair/typebox/value";
 
@@ -30,30 +32,80 @@ const TournamentsResponseSchema = Type.Object({
   data: Type.Array(TournamentSchema),
 });
 
-export async function getTournaments(onlyInProgress = true) {
+type TournamentsResponse = Static<typeof TournamentsResponseSchema>;
+
+const tournamentsEtagCache = new Map<
+  string,
+  { etag: string; data: TournamentsResponse }
+>();
+
+async function fetchTournamentsFromChallonge(
+  onlyInProgress: boolean,
+): Promise<TournamentsResponse> {
+  const cacheKey = onlyInProgress ? "in_progress" : "all";
+  const params = new URLSearchParams({ per_page: "100" });
+  if (onlyInProgress) {
+    params.set("state", "in_progress");
+  }
+
+  const cachedEntry = tournamentsEtagCache.get(cacheKey);
+  const headers: Record<string, string> = {
+    "Authorization-Type": "v2",
+    Authorization: `Bearer ${await getAccessToken()}`,
+    "Content-Type": "application/vnd.api+json",
+    Accept: "application/json",
+  };
+
+  if (cachedEntry?.etag) {
+    headers["If-None-Match"] = cachedEntry.etag;
+  }
+
   const response = await fetch(
-    onlyInProgress
-      ? `https://api.challonge.com/v2.1/tournaments.json?${new URLSearchParams({state: "in_progress"})}`
-      : `https://api.challonge.com/v2.1/tournaments.json`,
+    `https://api.challonge.com/v2.1/tournaments.json?${params}`,
     {
-      headers: {
-        "Authorization-Type": "v2",
-        Authorization: `Bearer ${await getAccessToken()}`,
-        "Content-Type": "application/vnd.api+json",
-        Accept: "application/json",
-      },
-      cache: 'force-cache',
-      next: {
-        tags: ['tournaments']
-      }
+      headers,
     },
   );
 
-  if (!response.ok) {
-    throw new Error(`Failed to fetch matches: ${response.statusText}`);
+  if (response.status === 304 && cachedEntry) {
+    return cachedEntry.data;
   }
 
-  const body = await response.json()
+  if (!response.ok) {
+    throw new Error(`Failed to fetch tournaments: ${response.statusText}`);
+  }
 
-  return Value.Parse(TournamentsResponseSchema, body);
+  const body = await response.json();
+  const parsed = Value.Parse(TournamentsResponseSchema, body);
+
+  const etag = response.headers.get("etag");
+  if (etag) {
+    tournamentsEtagCache.set(cacheKey, { etag, data: parsed });
+  }
+
+  return parsed;
+}
+
+const getCachedInProgressTournaments = unstable_cache(
+  () => fetchTournamentsFromChallonge(true),
+  ["challonge-tournaments", "in_progress"],
+  {
+    tags: ["tournaments"],
+    revalidate: 300,
+  },
+);
+
+const getCachedAllTournaments = unstable_cache(
+  () => fetchTournamentsFromChallonge(false),
+  ["challonge-tournaments", "all"],
+  {
+    tags: ["tournaments"],
+    revalidate: 300,
+  },
+);
+
+export async function getTournaments(onlyInProgress = true) {
+  return onlyInProgress
+    ? getCachedInProgressTournaments()
+    : getCachedAllTournaments();
 }

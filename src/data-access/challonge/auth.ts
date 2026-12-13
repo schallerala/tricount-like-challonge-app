@@ -16,12 +16,11 @@ const ChallongeOauthTokenResponseSchema = Type.Object({
   created_at: Type.Integer({ minimum: 0, description: "Unix timestamp" }),
 });
 
-export async function getAccessToken() {
-  const cachedAccessToken = await getCachedAccessToken();
-  if (cachedAccessToken) {
-    return cachedAccessToken;
-  }
+const TOKEN_EXPIRY_SAFETY_MARGIN_SECONDS = 60;
 
+let pendingTokenPromise: Promise<string> | null = null;
+
+async function fetchNewAccessToken(): Promise<string> {
   console.log("No cached access token found, fetching a new one...");
 
   // If no cached token, fetch a new one
@@ -50,7 +49,31 @@ export async function getAccessToken() {
 
   console.log("Fetched new access token ✅");
 
-  await setCachedAccessToken(access_token, expires_in * 1000); // Convert seconds to milliseconds
+  const ttlMs = Math.max(
+    (expires_in - TOKEN_EXPIRY_SAFETY_MARGIN_SECONDS) * 1000,
+    0,
+  );
+
+  if (ttlMs > 0) {
+    await setCachedAccessToken(access_token, ttlMs);
+  }
 
   return access_token;
+}
+
+export async function getAccessToken() {
+  const cachedAccessToken = await getCachedAccessToken();
+  if (cachedAccessToken) {
+    return cachedAccessToken;
+  }
+
+  if (pendingTokenPromise) {
+    return pendingTokenPromise;
+  }
+
+  pendingTokenPromise = fetchNewAccessToken().finally(() => {
+    pendingTokenPromise = null;
+  });
+
+  return pendingTokenPromise;
 }

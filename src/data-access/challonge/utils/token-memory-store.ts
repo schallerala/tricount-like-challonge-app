@@ -1,4 +1,4 @@
-"use server";
+import "server-only";
 
 import { createCache } from "cache-manager";
 import { createKeyv } from "cacheable";

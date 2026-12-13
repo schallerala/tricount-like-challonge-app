@@ -11,10 +11,7 @@ export default async function LoginPage({
 }) {
   const { tournamentId } = await params;
 
-  const participants = await getParticipants(
-    tournamentId,
-    true
-  );
+  const participants = await getParticipants(tournamentId);
 
   return (
     <section>
